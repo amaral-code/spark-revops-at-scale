@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 140
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+# a pasta do Windows montada no container marca tudo como executável
+extend-ignore = ["EXE002"]

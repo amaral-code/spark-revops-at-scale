@@ -1,0 +1,1 @@
+Contas, assinaturas e produtos do [gerador da NovaTech](https://github.com/amaral-code/novatech-data-generator) (projeto 01), commit `c2c5a84` (v1.1.1 + 2), pasta `data/clean`. Os eventos de uso são gerados a partir delas por `python -m uso.gerar`.

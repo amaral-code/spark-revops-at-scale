@@ -1,0 +1,9 @@
+product_id,name,category,monthly_price
+PRD-000001,NovaCRM Starter,plataforma,490.0
+PRD-000002,NovaCRM Pro,plataforma,1290.0
+PRD-000003,NovaCRM Enterprise,plataforma,3900.0
+PRD-000004,Analytics,add-on,690.0
+PRD-000005,Assistente IA,add-on,890.0
+PRD-000006,Automação de Marketing,add-on,750.0
+PRD-000007,API e Integrações,add-on,420.0
+PRD-000008,Suporte Premium,serviço,550.0
