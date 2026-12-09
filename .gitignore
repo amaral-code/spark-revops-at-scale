@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+dados/
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
