@@ -1,0 +1,48 @@
+{
+  "linhas": 2862,
+  "cancelamentos": 153,
+  "features": {
+    "adesao_30": {
+      "auc": 0.573,
+      "mediana_cancelou": 1.0,
+      "mediana_ficou": 1.0,
+      "nulos": 0
+    },
+    "tendencia": {
+      "auc": 0.759,
+      "mediana_cancelou": 0.763,
+      "mediana_ficou": 0.976,
+      "nulos": 185
+    },
+    "dias_ativos_30": {
+      "auc": 0.599,
+      "mediana_cancelou": 24.0,
+      "mediana_ficou": 27.0,
+      "nulos": 0
+    },
+    "usuarios_30": {
+      "auc": 0.489,
+      "mediana_cancelou": 26.0,
+      "mediana_ficou": 20.0,
+      "nulos": 0
+    },
+    "eventos_30": {
+      "auc": 0.558,
+      "mediana_cancelou": 597.0,
+      "mediana_ficou": 897.0,
+      "nulos": 0
+    },
+    "dias_sem_uso": {
+      "auc": 0.565,
+      "mediana_cancelou": 0.0,
+      "mediana_ficou": 0.0,
+      "nulos": 0
+    },
+    "ia_30": {
+      "auc": 0.511,
+      "mediana_cancelou": 0.0,
+      "mediana_ficou": 0.0,
+      "nulos": 0
+    }
+  }
+}
