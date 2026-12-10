@@ -26,16 +26,31 @@ def pequenas(spark: SparkSession) -> tuple[DataFrame, DataFrame, DataFrame]:
     return cal, ativ, spark.createDataFrame(contas())
 
 
-def eventos_nas_janelas(ev: DataFrame, cal: DataFrame, broadcast: bool = True) -> DataFrame:
-    """Cada evento ganha a foto cuja janela o contém; o que não cai em janela nenhuma sai aqui."""
-    ini, fim = (FOTOS[0] - pd.Timedelta(days=JANELA - 1)), FOTOS[-1] + pd.Timedelta(days=1)
+def eventos_nas_janelas(ev: DataFrame, cal: DataFrame, broadcast: bool = True, fotos: list | None = None,
+                        podar: bool = False) -> DataFrame:
+    """Cada evento ganha a foto cuja janela o contém; o que não cai em janela nenhuma sai aqui.
+
+    podar: filtra também a coluna de partição (mes ou dia). Filtrar só `ts` não faz o Spark pular pastas.
+    """
+    fotos = fotos or FOTOS
+    ini, fim = (min(fotos) - pd.Timedelta(days=JANELA - 1)), max(fotos) + pd.Timedelta(days=1)
+    if podar and "mes" in ev.columns:
+        ev = ev.where(F.col("mes").between(ini.strftime("%Y-%m"), max(fotos).strftime("%Y-%m")))
+    if podar and "dia" in ev.columns:
+        ev = ev.where(F.col("dia").between(F.lit(ini.date()), F.lit(max(fotos).date())))
     ev = ev.where((F.col("ts") >= F.lit(ini)) & (F.col("ts") < F.lit(fim))).withColumn("dia", F.to_date("ts"))
     return ev.join(F.broadcast(cal) if broadcast else cal, "dia")
 
 
-def features(ev: DataFrame, spark: SparkSession, preagregar: bool = True, broadcast: bool = True) -> DataFrame:
+def features(ev: DataFrame, spark: SparkSession, preagregar: bool = True, broadcast: bool = True, fotos: list | None = None,
+             podar: bool = False) -> DataFrame:
     cal, ativ, cts = pequenas(spark)
-    e = eventos_nas_janelas(ev.select("conta_id", "usuario", "ts", "tipo"), cal, broadcast)
+    if fotos is not None:
+        datas = [pd.Timestamp(d).date() for d in fotos]
+        cal, ativ = cal.where(F.col("foto").isin(datas)), ativ.where(F.col("foto").isin(datas))
+    particao = [c for c in ("mes", "dia") if c in ev.columns]
+    e = eventos_nas_janelas(ev.select("conta_id", "usuario", "ts", "tipo", *particao), cal, broadcast,
+                            [pd.Timestamp(d) for d in fotos] if fotos else None, podar).drop("mes")
     curto = F.col("dia") >= F.date_sub("foto", CURTA - 1)
     if preagregar:  # ADR 5: evento -> (foto, conta, usuário, dia), depois a foto
         e = e.groupBy("foto", "conta_id", "usuario", "dia").agg(F.count("*").alias("n"),

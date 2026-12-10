@@ -1,0 +1,74 @@
+[
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "bruto"
+    },
+    "arquivos_lidos": 22,
+    "bytes_lidos": 1589221785,
+    "shuffle_bytes": 202638913,
+    "estagios": 16,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 15.589,
+    "tarefa_max_s": 28.457,
+    "segundos_sessao": 11.24,
+    "segundos": 76.12,
+    "linhas_saida": 2862,
+    "pico_gb": 4.75,
+    "tempos": [
+      78.89,
+      76.12,
+      74.74
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes"
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 207155792,
+    "estagios": 17,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 21.416,
+    "tarefa_max_s": 31.799,
+    "segundos_sessao": 10.61,
+    "segundos": 78.22,
+    "linhas_saida": 2862,
+    "pico_gb": 4.54,
+    "tempos": [
+      78.22,
+      76.75,
+      84.45
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "dia"
+    },
+    "arquivos_lidos": 1367,
+    "bytes_lidos": 1227777638,
+    "shuffle_bytes": 228000080,
+    "estagios": 17,
+    "estagio_pesado_tarefas": 52,
+    "tarefa_mediana_s": 5.07,
+    "tarefa_max_s": 13.093,
+    "segundos_sessao": 9.37,
+    "segundos": 81.48,
+    "linhas_saida": 2862,
+    "pico_gb": 4.51,
+    "tempos": [
+      94.83,
+      81.48,
+      78.2
+    ],
+    "falhas": 0
+  }
+]
