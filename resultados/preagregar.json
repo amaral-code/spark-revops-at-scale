@@ -1,0 +1,114 @@
+[
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "preagregar": true,
+      "conf": {
+        "spark_sql_adaptive_enabled": "true"
+      }
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 207155792,
+    "estagios": 17,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 17.641,
+    "tarefa_max_s": 23.625,
+    "segundos_sessao": 9.08,
+    "segundos": 69.92,
+    "linhas_saida": 2862,
+    "pico_gb": 4.85,
+    "tempos": [
+      70.79,
+      69.92,
+      64.4
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "preagregar": true,
+      "conf": {
+        "spark_sql_adaptive_enabled": "false"
+      }
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 405380909,
+    "estagios": 9,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 17.993,
+    "tarefa_max_s": 22.547,
+    "segundos_sessao": 7.64,
+    "segundos": 77.01,
+    "linhas_saida": 2862,
+    "pico_gb": 4.02,
+    "tempos": [
+      73.42,
+      77.01,
+      78.59
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "preagregar": false,
+      "conf": {
+        "spark_sql_adaptive_enabled": "true"
+      }
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 21693796,
+    "estagios": 13,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 24.077,
+    "tarefa_max_s": 32.315,
+    "segundos_sessao": 7.06,
+    "segundos": 69.63,
+    "linhas_saida": 2862,
+    "pico_gb": 3.03,
+    "tempos": [
+      71.43,
+      69.63,
+      68.34
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "preagregar": false,
+      "conf": {
+        "spark_sql_adaptive_enabled": "false"
+      }
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 29466812,
+    "estagios": 8,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 23.592,
+    "tarefa_max_s": 31.866,
+    "segundos_sessao": 7.44,
+    "segundos": 77.36,
+    "linhas_saida": 2862,
+    "pico_gb": 2.9,
+    "tempos": [
+      76.19,
+      77.36,
+      77.93
+    ],
+    "falhas": 0
+  }
+]
