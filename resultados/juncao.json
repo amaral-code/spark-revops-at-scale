@@ -1,0 +1,56 @@
+[
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "broadcast": true,
+      "conf": {}
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 207155792,
+    "estagios": 17,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 18.635,
+    "tarefa_max_s": 25.785,
+    "segundos_sessao": 8.83,
+    "segundos": 70.55,
+    "linhas_saida": 2862,
+    "pico_gb": 4.85,
+    "tempos": [
+      74.4,
+      70.37,
+      70.55
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "mes",
+      "broadcast": false,
+      "conf": {
+        "spark_sql_autoBroadcastJoinThreshold": "-1"
+      }
+    },
+    "arquivos_lidos": 45,
+    "bytes_lidos": 1540777574,
+    "shuffle_bytes": 1263372671,
+    "estagios": 27,
+    "estagio_pesado_tarefas": 20,
+    "tarefa_mediana_s": 20.061,
+    "tarefa_max_s": 28.356,
+    "segundos_sessao": 11.11,
+    "segundos": 114.37,
+    "linhas_saida": 2862,
+    "pico_gb": 6.33,
+    "tempos": [
+      113.81,
+      120.24,
+      114.37
+    ],
+    "falhas": 0
+  }
+]
