@@ -46,3 +46,10 @@ def test_evento_depois_da_foto_nao_entra(eventos):
     base = fp.features(eventos.astype({"conta_id": "category", "tipo": "category"}))
     com = fp.features(pd.concat([eventos, um]).astype({"conta_id": "category", "tipo": "category"}))
     pd.testing.assert_frame_equal(base, com)
+
+
+def test_pandas_em_blocos_da_o_mesmo_que_tudo_de_uma_vez(eventos, tmp_path):
+    eventos.to_parquet(tmp_path / "ev.parquet", index=False)
+    junto = fp.features(eventos.astype({"conta_id": "category", "tipo": "category"}))
+    blocos, _ = fp.features_em_blocos(tmp_path)
+    pd.testing.assert_frame_equal(_ordenar(junto), _ordenar(blocos))

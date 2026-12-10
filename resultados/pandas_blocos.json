@@ -1,0 +1,53 @@
+[
+  {
+    "config": {
+      "motor": "pandas_blocos",
+      "escala": 0.25,
+      "layout": "bruto"
+    },
+    "linhas_entrada": 15284281,
+    "segundos": 13.61,
+    "linhas_saida": 2862,
+    "pico_gb": 1.83,
+    "tempos": [
+      14.22,
+      13.61,
+      13.51
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "pandas_blocos",
+      "escala": 1,
+      "layout": "bruto"
+    },
+    "linhas_entrada": 39428465,
+    "segundos": 38.14,
+    "linhas_saida": 2862,
+    "pico_gb": 4.32,
+    "tempos": [
+      39.83,
+      36.08,
+      38.14
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "pandas_blocos",
+      "escala": 3,
+      "layout": "bruto"
+    },
+    "linhas_entrada": 118560936,
+    "segundos": 99.19,
+    "linhas_saida": 2862,
+    "pico_gb": 5.42,
+    "tempos": [
+      107.91,
+      99.19,
+      96.33
+    ],
+    "falhas": 0
+  }
+]

@@ -1,0 +1,164 @@
+[
+  {
+    "config": {
+      "motor": "pandas",
+      "escala": 0.025,
+      "layout": "bruto"
+    },
+    "linhas_entrada": 786835,
+    "segundos_leitura": 0.25,
+    "segundos": 0.83,
+    "linhas_saida": 2862,
+    "pico_gb": 0.36,
+    "tempos": [
+      1.13,
+      0.83,
+      0.71
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 0.025,
+      "layout": "bruto"
+    },
+    "arquivos_lidos": 1,
+    "bytes_lidos": 11429478,
+    "shuffle_bytes": 3377821,
+    "estagios": 16,
+    "estagio_pesado_tarefas": 8,
+    "tarefa_mediana_s": 2.73,
+    "tarefa_max_s": 2.787,
+    "segundos_sessao": 9.02,
+    "segundos": 29.59,
+    "linhas_saida": 2862,
+    "pico_gb": 1.72,
+    "tempos": [
+      29.59,
+      28.88,
+      31.36
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "pandas",
+      "escala": 0.25,
+      "layout": "bruto"
+    },
+    "linhas_entrada": 15457673,
+    "segundos_leitura": 2.31,
+    "segundos": 11.55,
+    "linhas_saida": 2862,
+    "pico_gb": 3.73,
+    "tempos": [
+      11.21,
+      11.88,
+      11.55
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 0.25,
+      "layout": "bruto"
+    },
+    "arquivos_lidos": 4,
+    "bytes_lidos": 211917209,
+    "shuffle_bytes": 74812954,
+    "estagios": 16,
+    "estagio_pesado_tarefas": 8,
+    "tarefa_mediana_s": 8.023,
+    "tarefa_max_s": 8.406,
+    "segundos_sessao": 10.6,
+    "segundos": 41.08,
+    "linhas_saida": 2862,
+    "pico_gb": 3.24,
+    "tempos": [
+      41.86,
+      41.08,
+      40.93
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "pandas",
+      "escala": 1,
+      "layout": "bruto"
+    },
+    "falhou": true,
+    "rodadas": [
+      {
+        "falhou": true,
+        "codigo": -9,
+        "pico_gb": 6.65
+      }
+    ]
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 1,
+      "layout": "bruto"
+    },
+    "arquivos_lidos": 10,
+    "bytes_lidos": 556059852,
+    "shuffle_bytes": 202339441,
+    "estagios": 16,
+    "estagio_pesado_tarefas": 10,
+    "tarefa_mediana_s": 13.454,
+    "tarefa_max_s": 14.673,
+    "segundos_sessao": 12.8,
+    "segundos": 57.95,
+    "linhas_saida": 2862,
+    "pico_gb": 4.68,
+    "tempos": [
+      64.79,
+      56.64,
+      57.95
+    ],
+    "falhas": 0
+  },
+  {
+    "config": {
+      "motor": "pandas",
+      "escala": 3,
+      "layout": "bruto"
+    },
+    "falhou": true,
+    "rodadas": [
+      {
+        "falhou": true,
+        "codigo": -9,
+        "pico_gb": 7.01
+      }
+    ]
+  },
+  {
+    "config": {
+      "motor": "spark",
+      "escala": 3,
+      "layout": "bruto"
+    },
+    "arquivos_lidos": 22,
+    "bytes_lidos": 1589221785,
+    "shuffle_bytes": 202638913,
+    "estagios": 16,
+    "estagio_pesado_tarefas": 15,
+    "tarefa_mediana_s": 16.3,
+    "tarefa_max_s": 31.575,
+    "segundos_sessao": 11.8,
+    "segundos": 81.12,
+    "linhas_saida": 2862,
+    "pico_gb": 4.84,
+    "tempos": [
+      83.4,
+      81.12,
+      80.07
+    ],
+    "falhas": 0
+  }
+]

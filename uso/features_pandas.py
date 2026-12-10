@@ -17,8 +17,10 @@ def ler(caminho: Path) -> pd.DataFrame:
     return t.to_pandas(strings_to_categorical=True)  # conta e tipo viram categoria: 1 byte por linha, e não um objeto
 
 
-def features(ev: pd.DataFrame) -> pd.DataFrame:
+def features(ev: pd.DataFrame, fotos: list | None = None) -> pd.DataFrame:
     cal = calendario()
+    if fotos is not None:
+        cal = cal[cal["foto"].isin(fotos)]
     ev = ev.assign(dia=ev["ts"].dt.normalize(), ia=(ev["tipo"] == "ia").astype("int32"))
     ev = ev.merge(cal, on="dia")  # só os dias de alguma janela ficam
     ud = (ev.groupby(["foto", "conta_id", "usuario", "dia"], observed=True)
@@ -32,7 +34,8 @@ def features(ev: pd.DataFrame) -> pd.DataFrame:
                                  "usuarios_30": c["usuario"].nunique(), "ia_30": c["ia"].sum()}))
     out = out.reset_index()
     out["conta_id"] = out["conta_id"].astype(str)
-    j = ativos_na_foto().merge(out, on=chave, how="left").merge(contas(), on="conta_id")
+    ativos = ativos_na_foto() if fotos is None else ativos_na_foto().query("foto in @fotos")
+    j = ativos.merge(out, on=chave, how="left").merge(contas(), on="conta_id")
     for col in ("eventos_30", "eventos_90", "dias_ativos_30", "usuarios_30", "usuarios_90", "ia_30"):
         j[col] = j[col].fillna(0).astype("int64")
     antes = j["eventos_90"] - j["eventos_30"]
@@ -40,3 +43,18 @@ def features(ev: pd.DataFrame) -> pd.DataFrame:
     j["tendencia"] = np.where(antes > 0, j["eventos_30"] / (antes / 2).where(antes > 0, 1), np.nan)
     j["dias_sem_uso"] = (j["foto"] - j["ultimo_dia"]).dt.days.fillna(JANELA).astype("int64")
     return j[COLUNAS]
+
+
+def features_em_blocos(caminho: Path) -> tuple[pd.DataFrame, int]:
+    """O particionamento feito à mão: uma foto por vez, lendo só a janela dela. As janelas não se sobrepõem."""
+    partes, linhas = [], 0
+    for d in FOTOS:
+        ini, fim = d - pd.Timedelta(days=JANELA - 1), d + pd.Timedelta(days=1)
+        t = ds.dataset(caminho, format="parquet", partitioning="hive").to_table(
+            columns=["conta_id", "usuario", "ts", "tipo"],
+            filter=(ds.field("ts") >= ini.to_datetime64()) & (ds.field("ts") < fim.to_datetime64()))
+        ev = t.to_pandas(strings_to_categorical=True)
+        linhas += len(ev)
+        partes.append(features(ev, fotos=[d]))
+        del ev, t
+    return pd.concat(partes, ignore_index=True), linhas
