@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t novatech-spark:28 .
+      - name: gera a menor escala e roda os dois motores
+        run: |
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.gerar --escala 0.025
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.rodar '{"motor": "pandas", "escala": 0.025}'
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.rodar '{"motor": "spark", "escala": 0.025}'
