@@ -1,10 +1,41 @@
-# spark-revops-at-scale
+# Spark em escala para RevOps · NovaTech
 
-[![CI](https://github.com/amaral-code/spark-revops-at-scale/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/spark-revops-at-scale/actions/workflows/ci.yml)
+[![CI](https://github.com/amaral-code/spark-revops-at-scale/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/spark-revops-at-scale/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/amaral-code/spark-revops-at-scale)](https://github.com/amaral-code/spark-revops-at-scale/releases)
 
-**PT** · [EN](#english)
+[English](README.en.md)
 
-Os eventos de uso do produto da NovaTech, gerados de 0,8 a 120 milhões, viram features de churn com PySpark. O mesmo cálculo foi feito em pandas para responder com números: **quando o Spark vale a pena, e o que particionamento, broadcast e partições de shuffle mudam de verdade.** Os dados são sintéticos, a partir do [gerador](https://github.com/amaral-code/novatech-data-generator) (projeto 01).
+Os eventos de uso do produto da NovaTech, gerados de 0,8 a 120 milhões, viram features de churn com PySpark. O mesmo cálculo foi feito em pandas para responder com números: **quando o Spark vale a pena, e o que particionamento, broadcast e partições de shuffle mudam de verdade.** Os dados são sintéticos, a partir do [gerador](https://github.com/amaral-code/novatech-data-generator) (projeto 01). É o projeto 28 da série.
+
+## Como explicar em 1 minuto
+
+1. **Problema:** o churn (projeto 15) pediu uso do produto, e isso são dezenas de milhões de eventos para 562 clientes. Dá para fazer no pandas? Se não, como montar o Spark sem desperdiçar máquina?
+2. **Decisão:** o mesmo cálculo em pandas e em PySpark, no mesmo container, medido de 0,8 a 120 milhões de eventos; cada ajuste do Spark medido isolado. 8 decisões e 8 desvios em [docs/decisoes.md](docs/decisoes.md).
+3. **Engenharia:** testes que exigem a mesma tabela dos dois motores; 3 rodadas em processo novo por medida, com a mediana; pico de memória com a JVM e bytes, arquivos e shuffle lidos da API do Spark.
+4. **Prova:** o pandas com tudo na memória morre perto de 40 milhões; com 120 milhões o Spark leva 81 s e 4,8 GB; broadcast tira o tempo de 114 s para 71 s; a partição por mês lê 190 MB em vez de 1,59 GB na foto nova.
+5. **O que deu errado:** duas hipóteses minhas foram refutadas. Pré-agregar não ganhou nada, e particionar por mês não ajuda quem filtra só pela data do evento. E a feature `adesao_30` saiu saturada.
+
+## Onde ele entra
+
+```mermaid
+flowchart LR
+    P15["15 churn<br/>pede uso do produto"] --> G["gerador de uso<br/>0,8M a 120M eventos"]
+    G --> L["Parquet por mês"]
+    L --> S["PySpark"]
+    L --> P["pandas"]
+    S --> F["9 features por cliente e foto"]
+    P --> F
+    F -.-> P15
+```
+
+## O que rodou e onde
+
+| Peça | Ferramenta | Onde roda | Por quê |
+| --- | --- | --- | --- |
+| Motor grande | PySpark 4.0.1 `local[8]`, Java 17 | container Docker, 8 núcleos e 7,7 GB | o EMR pede a conta AWS ativada |
+| Motor pequeno | pandas | o mesmo container | comparar na mesma máquina |
+| Dados | Parquet, num volume do Docker | local | não na pasta do Windows, que distorce o tempo |
+| Medição | `uso/medir.py` e a API REST do Spark | local | tempo, memória, arquivos, bytes e shuffle |
+| CI | pytest com Java, e a imagem com os dois motores na menor escala | GitHub Actions | a imagem e os testes não quebram |
 
 ## Problema
 
@@ -79,6 +110,16 @@ A queda de uso antes do cancelamento foi **posta por mim** ([premissas](docs/pre
 - **A `tendencia` separa quem cancelou com AUC de 0,759.**
 - Os 153 cancelamentos em 2.862 linhas são os mesmos 97 + 56 do projeto 15, o que confirma que o rótulo segue a mesma regra.
 
+## Falhas e achados
+
+| O que aconteceu | Como apareceu | O que mudou |
+| --- | --- | --- |
+| pandas tudo na memória morreu com 40M eventos (6,7 GB) | medida de motores | pandas uma foto por vez vai até 120M, com 5,4 GB |
+| Pré-agregar por usuário e dia não ganhou nada | hipótese medida: 69,6 s contra 69,9 s | a agregação parcial do Spark já faz isso |
+| Partição por mês sem filtrar `mes` não ganhou nada | 41,7 s contra 41,2 s | o job da foto nova filtra pela coluna de partição |
+| Partição por dia ficou pior que por mês | 90 arquivos pequenos | partição por mês |
+| `adesao_30` satura em 1,0 para quase todos | sinal por feature | registrada nos desvios |
+
 ## Como rodar
 
 ```bash
@@ -102,43 +143,14 @@ $D pytest -q                               # 6 testes
 - **`adesao_30` saiu mal desenhada:** satura em 1,0 para quase todos. Está nos Desvios.
 - **Tempos com a cache de disco quente:** 3 rodadas seguidas no mesmo volume. A primeira leitura a frio seria mais lenta para todos.
 
----
+## CI/CD
 
-## English
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| ci | push e pull request | ruff, 6 testes com Java, e a imagem rodando os dois motores na menor escala |
+| release | tag `v*` | refaz tudo e publica os resultados medidos, as imagens e o código |
+| Dependabot | todo mês | actions, pip e a imagem base do Docker |
 
-NovaTech's product-usage events, generated from 0.8 to 120 million, become churn features with PySpark. The same logic was also built in pandas to answer with numbers: **when Spark is worth it, and what partitioning, broadcast joins and shuffle partitions actually change.** The data is synthetic.
+## Licença
 
-**Problem.** The [churn model](https://github.com/amaral-code/churn-prediction) (project 15) ended by recommending product-usage data. That data comes to tens of millions of events for 562 customers.
-
-**Solution.**
-- PySpark `local[8]` and pandas run in the same container: Python 3.11, Java 17, 8 cores, 7.7 GB.
-- Both compute 9 point-in-time features per customer for each of the 15 quarterly snapshots, and 4 tests assert the two outputs are identical.
-- Every measurement is the median of 3 fresh-process runs. It records peak memory (JVM included) and reads files, bytes, shuffle and task times from Spark's own REST API.
-- There are 8 ADRs and 8 deviations, two of them refuted hypotheses, plus a runbook.
-
-**Results.**
-
-| Events | pandas, all in memory | pandas, one snapshot at a time | Spark |
-| ---: | ---: | ---: | ---: |
-| 0.79M | **0.8 s** | | 29.6 s |
-| 15.5M | **11.6 s** | 13.6 s | 41.1 s |
-| 39.9M | out of memory | **38.1 s** | 58.0 s |
-| 120M | out of memory | 99.2 s (5.4 GB) | **81.1 s** (4.8 GB) |
-
-At 120M events:
-- **Broadcast join:** 114 s → 71 s, with shuffle cut from 1.26 GB to 207 MB.
-- **Shuffle partitions:** 200 → 16 took it from 75.7 s to 61.6 s.
-- **New-snapshot job, month partitions filtered on `mes`:** it reads 3 of 45 files (190 MB instead of 1.59 GB), 41.7 s → 30.8 s.
-- **Month partitions filtered only on `ts`:** no gain.
-- **Recomputing all 15 snapshots:** no layout helped.
-- **Pre-aggregation:** no gain, because Spark's partial aggregation already does it.
-
-The planted churn signal comes back: `tendencia` reaches AUC 0.759 on the same 153 churns as project 15.
-
-**Limits.**
-- Single machine, not a cluster: EMR needs a card, and Databricks CE can't be automated.
-- pandas OOM is relative to 7.7 GB.
-- DuckDB and Polars were not compared.
-- The data is synthetic, with a planted effect.
-- One feature (`adesao_30`) saturates.
-- Times were measured with a warm disk cache.
+MIT
