@@ -1,0 +1,38 @@
+name: release
+
+# CD: cada tag vX.Y.Z testa de novo, constrói a imagem, roda os dois motores na menor escala e publica os resultados.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: ruff check . && pytest -q
+      - run: docker build -t novatech-spark:28 .
+      - name: os dois motores na menor escala
+        run: |
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.gerar --escala 0.025
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.rodar '{"motor": "pandas", "escala": 0.025}'
+          docker run --rm -v "$PWD:/app" -v /tmp/dados:/dados novatech-spark:28 python -m uso.rodar '{"motor": "spark", "escala": 0.025}'
+      - run: zip -qr resultados.zip resultados && zip -qr imagens.zip imagens && zip -qr codigo.zip uso Dockerfile requirements.txt
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arquivos="resultados.zip imagens.zip codigo.zip docs/premissas.md docs/decisoes.md docs/runbook.md"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $arquivos --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $arquivos --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
